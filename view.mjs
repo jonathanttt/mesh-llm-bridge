@@ -222,3 +222,79 @@ function exportPlan(toml) {
 byId("download").onclick = () => exportPlan(false);
 byId("config").onclick = () => exportPlan(true);
 showSplit();
+
+lab.insertAdjacentHTML("beforeend", `
+<section class="panel stack" style="margin-top:20px">
+  <div class="row">
+    <h2>判讀本機量測結果</h2>
+    <a href="https://jonathanttt.github.io/compute-lab-integration/">八項實驗整合版 ↗</a>
+  </div>
+  <label>匯入整合版 measure.mjs 產生的 summary.json（最多 64 KiB）
+    <input type="file" id="mb-summary" accept=".json,application/json" style="display:block;width:100%;min-width:0;margin-top:8px">
+  </label>
+  <div class="stack" aria-live="polite">
+    <strong id="mb-source">尚未匯入</strong>
+    <div id="mb-metrics" class="muted" hidden></div>
+    <div id="mb-evidence" class="tip">在整合版目錄執行 node measure.mjs --fixture，將輸出存成 UTF-8 JSON 即可練習判讀。</div>
+  </div>
+  <small>檔案只在瀏覽器內讀取。來源依檔案宣告，無法驗證真偽。摘要無法證明單次請求如何切層、實體主機台數或 GPU 是否參與。</small>
+</section>`);
+
+const count = (value, min, max = Number.MAX_SAFE_INTEGER) =>
+  Number.isSafeInteger(value) && value >= min && value <= max;
+function interpret(data) {
+  const { mode, providerHeaderMatched, ttftMs, totalMs, textEvents, completionTokens, stageWindow: w } = data;
+  const fixture = mode === "synthetic_localhost_fixture";
+  if ((!fixture && mode !== "live_loopback_api") || providerHeaderMatched !== true ||
+      !Number.isFinite(ttftMs) || ttftMs < 0 || !Number.isFinite(totalMs) || totalMs < ttftMs ||
+      !count(textEvents, 1) || !(completionTokens === null || count(completionTokens, 0)) ||
+      [data.perRequestSplit, data.physicalHostCount, data.gpuExecution].some(value => value !== "unknown"))
+    throw Error("Invalid measurement");
+
+  let evidence;
+  const { observation, readyStages, endpointCount, stagesWithSelectedDevice: devices,
+    stagesWithCounterIncrease: raised, multiEndpointActivityInWindow: activity } = w;
+  if (observation === "same_ready_topology") {
+    const advanced = endpointCount >= 2 && raised === readyStages;
+    if (!count(readyStages, 1) || !count(endpointCount, 1, readyStages) ||
+        !count(devices, 0, readyStages) || !(raised === null || count(raised, 0, readyStages)) ||
+        activity !== (advanced ? "all_stage_counters_advanced" : "unknown"))
+      throw Error("Inconsistent stage counters");
+    evidence = endpointCount + " 個端點，" + readyStages + " 個就緒階段。" +
+      (advanced ? "觀測期間所有階段的計數器都有增加，可能包含其他同時執行的請求。" :
+        (raised === null ? "計數器無法比較。" : raised + " 個階段的計數器增加。") +
+        "無法確認所有階段都在多個端點上執行。");
+  } else {
+    const reasons = new Map([
+      ["disabled", "未啟用階段觀測。"],
+      ["no_unique_ready_snapshot", "無法取得唯一且就緒的拓撲。"],
+      ["topology_changed", "觀測前後拓撲已改變。"],
+    ]);
+    if (!reasons.has(observation) || activity !== "unknown" ||
+        [readyStages, endpointCount, devices, raised].some(value => value !== null))
+      throw Error("Invalid stage observation");
+    evidence = reasons.get(observation) + "無法從摘要判定多端點活動。";
+  }
+  return {
+    source: fixture ? "合成範例 · 未執行模型" : "本機 API 紀錄 · 服務節點標頭相符",
+    metrics: "首段可見文字 " + ttftMs + " ms · 串流總計 " + totalMs + " ms · " +
+      textEvents + " 次文字事件 · " + (completionTokens === null ? "未回報 token 數" : completionTokens + " tokens"),
+    evidence: (fixture ? "以下數據均為模擬。" : "") + evidence,
+  };
+}
+byId("summary").onchange = async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  let result;
+  try {
+    if (!file.size || file.size > 65536) throw Error("Invalid size");
+    result = interpret(JSON.parse(await file.text()));
+  } catch {
+    result = { source: "無法讀取摘要", metrics: "",
+      evidence: "請選取小於或等於 64 KiB 的 UTF-8 JSON，並確認欄位符合 measure.mjs 的輸出。" };
+  }
+  if (input.files[0] !== file) return;
+  for (const key of ["source", "metrics", "evidence"]) byId(key).textContent = result[key];
+  byId("metrics").hidden = !result.metrics;
+};

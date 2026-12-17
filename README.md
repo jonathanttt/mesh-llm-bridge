@@ -2,6 +2,18 @@
 
 **[Open the interactive demo ↗](https://jonathanttt.github.io/mesh-llm-bridge/)** · Try a healthy provider, a gated offer, a stale advertisement or a response naming the wrong provider. Move a layer boundary below the request simulator and download an example deployment lock. Both panels use synthetic values without making inference calls.
 
+## Inspect a measurement from the [integrated demo](https://jonathanttt.github.io/compute-lab-integration/)
+
+In a checkout of [compute-lab-integration](https://github.com/jonathanttt/compute-lab-integration), create a practice summary with Node.js 22. In PowerShell, use UTF-8 explicitly.
+
+```powershell
+node measure.mjs --fixture | Set-Content -Encoding utf8 summary.json
+```
+
+Open the last panel of the bridge demo and choose `summary.json`. The browser reads up to 64 KiB locally. It shows time to first visible text, total stream time, text event count and any completion token count the server reported. One event can contain several tokens.
+
+The fixture simulates two endpoints in one HTTP process. For a live summary, follow the integrated project's instructions for `measure.mjs --live` with an authorized provider. Matching provider headers and advancing stage counters across multiple endpoints describe activity in a time window. Other requests may have contributed. The JSON is self-reported and cannot authenticate hardware, count physical hosts or attribute a split to one prompt.
+
 ## Run locally
 
 Use Node.js 22 with no additional packages.
