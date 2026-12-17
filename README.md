@@ -1,5 +1,11 @@
 # Mesh-LLM Bridge
 
+### Guided replay
+
+Trace provider selection, a simulated request and reply checks. A successful HTTP status alone is insufficient. The split scenario separately demonstrates a 32-layer topology. Neither example launches inference.
+
+Choose a scenario above the animation. Pause, jump to a numbered step, or replay the sequence. Detailed controls remain below. With reduced motion enabled, the lesson opens on its result and plays only on request.
+
 **[Open the interactive demo ↗](https://jonathanttt.github.io/mesh-llm-bridge/)** · Try a healthy provider, a gated offer, a stale advertisement or a response naming the wrong provider. Move a layer boundary below the request simulator and download an example deployment lock. Both panels use synthetic values without making inference calls.
 
 ## Inspect a measurement from the [integrated demo](https://jonathanttt.github.io/compute-lab-integration/)

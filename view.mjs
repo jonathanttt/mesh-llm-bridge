@@ -1,6 +1,7 @@
 import { lookup, prepare, verify } from "./bridge.mjs";
 import { exampleSplit, makeLock, configToml } from "./topology.mjs";
 import { entry, modelName, offers, fixtureReply } from "./fixtures.mjs";
+import { createBridgeWalk } from "./walk.mjs";
 
 const lab = document.querySelector("#lab");
 lab.innerHTML = `
@@ -69,6 +70,12 @@ const agents = ["a", "b", "c"];
 const cases = ["ok", "gone", "wrong", "missing", "empty"];
 let agent = "a",
   scenario = "ok";
+const explain = createBridgeWalk(id => {
+  if (id === "split") return showSplit(true);
+  agent = agents.includes(id) ? id : "a";
+  scenario = cases.includes(id) ? id : "ok";
+  render();
+});
 const feedback = {
   ok: [
     "接受回覆",
@@ -153,6 +160,7 @@ function render() {
     byId(name).disabled = !request;
     byId(name).setAttribute("aria-pressed", !!request && name === scenario);
   }
+  explain({agent,scenario,request,reply,outcome});
 }
 for (const name of agents)
   byId(name).onclick = () => {
@@ -190,7 +198,7 @@ lab.insertAdjacentHTML(
   <div class="muted">從第 0 層開始，範圍包含起點、不含終點。這份示範檔只設定分層，未啟動推論。正式部署須換成真實模型、manifest SHA-256、層數及兩台主機的完整 ID，並將相同檔案同步至每一台。記憶體能否容納由 Mesh-LLM 啟動時驗證。</div>
 </section>`,
 );
-function showSplit() {
+function showSplit(animate = false) {
   const cut = byId("cut").valueAsNumber;
   const plan = makeLock({ ...exampleSplit, cuts: [cut] });
   byId("count-left").textContent = cut;
@@ -207,8 +215,9 @@ function showSplit() {
   });
   byId("json").textContent = JSON.stringify(plan, null, 2);
   byId("toml").textContent = configToml(plan);
+  if (animate) explain({plan});
 }
-byId("cut").oninput = showSplit;
+byId("cut").oninput = () => showSplit(true);
 function exportPlan(toml) {
   const url = URL.createObjectURL(
     new Blob([byId(toml ? "toml" : "json").textContent], { type: toml ? "text/plain" : "application/json" }),
