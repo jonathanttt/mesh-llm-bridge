@@ -1,5 +1,9 @@
 # Mesh-LLM Bridge
 
+**Compute Lab 08 / 09** · [Open demo](https://jonathanttt.github.io/mesh-llm-bridge/) · [All labs](https://github.com/jonathanttt/compute-lab-integration#lab-directory) · [← 07 Dora placement](https://github.com/jonathanttt/dora-placement-planner) · [09 Integration →](https://github.com/jonathanttt/compute-lab-integration)
+
+Which worker actually answered the request?
+
 ### Guided replay
 
 Trace provider selection, a simulated request and reply checks. A successful HTTP status alone is insufficient. The split scenario separately demonstrates a 32-layer topology. Neither example launches inference.
