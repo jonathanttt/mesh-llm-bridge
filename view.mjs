@@ -8,19 +8,19 @@ lab.innerHTML = `
 <style>
 #lab .mb-badge{border-radius:16px;font-size:12px;font-weight:600;padding:4px 10px;background:var(--soft);color:var(--muted)}
 #lab .mb-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#lab .mb-step{background:var(--soft);color:var(--muted);padding:13px 12px;border-radius:12px;display:grid;gap:5px}
-#lab [data-state=ok]{background:#e6f7f1;color:var(--accent)}
-#lab [data-state=bad]{background:#fff1e5;color:var(--orange)}
+#lab .mb-step{background:var(--soft);color:var(--muted);padding:13px 12px;border-radius:8px;display:grid;gap:5px}
+#lab [data-state=ok]{background:#132e2b;color:var(--green)}
+#lab [data-state=bad]{background:#35261e;color:var(--orange)}
 #lab .mb-step span{font-size:12px}
 #lab .mb-step b{font-size:16px}
-#lab .mb-call{margin:0;background:var(--soft);border-radius:12px;font:13px/1.85 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px}
+#lab .mb-call{margin:0;background:#0b121a;border-radius:8px;font:13px/1.85 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px}
 #lab .mb-agents,#lab .mb-faults{display:grid;gap:8px}
 #lab .mb-agents button{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #lab .mb-agents span{font-weight:400;font-size:13px}
 #lab .mb-faults{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #lab .mb-faults button{padding:9px 4px}
 #lab .mb-faults button:first-child{grid-column:1 / -1}
-#lab .mb-result{font-size:clamp(23px,4vw,34px)}
+#lab .mb-result{font-size:clamp(22px,3vw,30px);color:var(--green)}
 #lab .mb-head{display:grid;gap:7px}
 #lab .mb-orange{color:var(--orange)}
 @media(max-width:500px){
@@ -190,7 +190,7 @@ lab.insertAdjacentHTML(
   <div>
     <div id="mb-strip" aria-hidden="true" style="display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px"></div>
     <div class="row" aria-live="polite" style="margin-top:8px">
-      <b id="mb-left" style="color:var(--accent)"></b><b id="mb-right" style="color:var(--blue)"></b>
+      <b id="mb-left" style="color:var(--green)"></b><b id="mb-right" style="color:var(--blue)"></b>
     </div>
   </div>
   <details><summary>檢視 JSON 與 layer_start / layer_end</summary><pre id="mb-json" class="mb-call"></pre></details>
@@ -206,7 +206,7 @@ function showSplit(animate = false) {
     { length: exampleSplit.layer_count },
     (_, i) =>
       '<span style="height:26px;border-radius:3px;background:var(--' +
-      (i < cut ? "accent" : "blue") +
+      (i < cut ? "green" : "blue") +
       ')"></span>',
   ).join("");
   plan.stages.forEach(({ layer_start: start, layer_end: end }, i) => {
